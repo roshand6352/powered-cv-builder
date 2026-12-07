@@ -1,4 +1,4 @@
-import { prepareEditorHtml, richTextToPlainText, sanitizeRichText } from '../shared/rich-text-sanitize';
+import { looksLikeHtml, richTextToPlainText, sanitizeRichText } from '../shared/rich-text-sanitize';
 
 const PAGE_SECTION_ORDER = [
     '.cl-header',
@@ -59,8 +59,67 @@ function patchTextSection(doc, page, selector, value, className) {
     element.textContent = text;
 }
 
+/**
+ * Match the PDF cleaner for the live preview only.
+ * Quill stores bullets as <ol><li data-list="bullet"> plus &nbsp; between words.
+ * Sanitising first drops data-list, so the preview showed numbered lists and
+ * lines that could not wrap. The downloaded PDF already normalises this.
+ */
+function preparePreviewHtml(value) {
+    let html = String(value ?? '').trim();
+
+    if (! html) {
+        return '';
+    }
+
+    html = html.replace(/(?<=\S)(?:&nbsp;|\u00A0)(?=\S)/g, ' ');
+
+    if (looksLikeHtml(html) && /data-list|ql-ui/i.test(html)) {
+        const parsed = new DOMParser().parseFromString(`<div id="cl-list-root">${html}</div>`, 'text/html');
+        const root = parsed.getElementById('cl-list-root');
+
+        if (root) {
+            root.querySelectorAll('span.ql-ui').forEach((marker) => marker.remove());
+
+            root.querySelectorAll('ol, ul').forEach((list) => {
+                const typed = [...list.children].filter((child) => child.tagName === 'LI' && child.hasAttribute('data-list'));
+
+                if (typed.length === 0) {
+                    return;
+                }
+
+                let current = null;
+                let currentType = null;
+
+                [...list.childNodes].forEach((child) => {
+                    if (child.nodeType !== 1 || child.tagName !== 'LI') {
+                        return;
+                    }
+
+                    const type = (child.getAttribute('data-list') || '').toLowerCase() === 'bullet' ? 'ul' : 'ol';
+
+                    if (! current || currentType !== type) {
+                        current = parsed.createElement(type);
+                        currentType = type;
+                        list.parentNode.insertBefore(current, list);
+                    }
+
+                    child.removeAttribute('data-list');
+                    current.appendChild(child);
+                });
+
+                list.remove();
+            });
+
+            html = root.innerHTML;
+        }
+    }
+
+    return sanitizeRichText(html);
+}
+
 function patchRichSection(doc, page, wrapperSelector, className, value) {
-    const html = prepareEditorHtml(value);
+    const html = preparePreviewHtml(value);
     const hasContent = richTextToPlainText(html) !== '';
     let wrapper = doc.querySelector(wrapperSelector);
 
@@ -94,7 +153,7 @@ function patchRichSection(doc, page, wrapperSelector, className, value) {
 function patchRecipient(doc, page, fields) {
     const name = `${fields.hiring_manager_name ?? ''}`.trim();
     const company = `${fields.company_name ?? ''}`.trim();
-    const addressHtml = prepareEditorHtml(fields.company_address ?? '');
+    const addressHtml = preparePreviewHtml(fields.company_address ?? '');
     const hasAddress = richTextToPlainText(addressHtml) !== '';
 
     if (! name && ! company && ! hasAddress) {

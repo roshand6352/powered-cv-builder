@@ -143,7 +143,7 @@ class PdfCssResolver extends BaseService
             [$name, $value] = array_map('trim', explode(':', $declaration, 2));
             $name = strtolower($name);
 
-            if (str_starts_with($name, '--cv-')) {
+            if (str_starts_with($name, '--cv-') || str_starts_with($name, '--cl-')) {
                 $variables[$name] = $value;
             }
         }

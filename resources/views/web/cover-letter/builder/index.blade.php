@@ -272,12 +272,14 @@
             </section>
 
             {{-- Live preview --}}
-            <section x-ref="previewPanel" class="relative min-h-0 flex-1 overflow-auto bg-slate-200 p-4 sm:p-8 [overflow-anchor:none]">
-                <div class="mx-auto w-[794px] max-w-full origin-top shadow-2xl">
+            <section x-ref="previewPanel" class="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-slate-200 p-4 sm:p-8 [overflow-anchor:none]">
+                <div x-ref="previewStage" class="relative mx-auto w-full max-w-[794px] overflow-hidden shadow-2xl">
                     <iframe
                         x-ref="preview"
                         title="Cover letter preview"
-                        class="block h-[1123px] w-[794px] max-w-full border-0 bg-white"
+                        scrolling="no"
+                        class="absolute left-0 top-0 border-0 bg-white"
+                        style="width: 794px; height: 1123px; transform-origin: top left"
                     ></iframe>
                 </div>
             </section>

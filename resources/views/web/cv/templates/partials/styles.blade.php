@@ -69,8 +69,12 @@
     .cv-rich-text { white-space: normal; overflow-wrap: anywhere; word-wrap: break-word; word-break: break-word; max-width: 100%; }
     .cv-rich-text p { margin: .35rem 0 0; overflow-wrap: anywhere; word-wrap: break-word; word-break: break-word; max-width: 100%; }
     .cv-rich-text p:first-child { margin-top: 0; }
-    .cv-rich-text ul, .cv-rich-text ol { margin: .35rem 0 0; padding-left: 1.25rem; }
-    .cv-rich-text li { margin: .15rem 0; overflow-wrap: anywhere; word-wrap: break-word; word-break: break-word; max-width: 100%; }
+    .cv-rich-text ul, .cv-rich-text ol { margin: .35rem 0 0; padding-left: 1.5rem; list-style-position: outside; }
+    .cv-rich-text ul { list-style: disc outside; }
+    .cv-rich-text ol { list-style: decimal outside; }
+    .cv-rich-text li { margin: .15rem 0; padding-left: .35rem; overflow-wrap: break-word; word-wrap: break-word; word-break: normal; max-width: 100%; }
+    .cv-rich-text li > p:first-child,
+    .cv-rich-text li > div:first-child { display: inline; margin: 0; }
     .cv-rich-text h1 { font-size: calc(var(--cv-font-size) * 1.15); font-weight: var(--cv-heading-weight); margin: .5rem 0 .25rem; line-height: 1.25; }
     .cv-rich-text h2 { font-size: calc(var(--cv-font-size) * 1.05); font-weight: var(--cv-heading-weight); margin: .45rem 0 .2rem; line-height: 1.3; }
     .cv-rich-text h3 { font-size: calc(var(--cv-font-size) * 0.98); font-weight: var(--cv-heading-weight); margin: .4rem 0 .2rem; line-height: 1.35; }
@@ -292,47 +296,16 @@
         word-break: break-word;
         hyphens: auto;
     }
-    /* Smart experience timeline: custom inset bullets so markers never sit on the vertical line. */
-    .cv-layout-smart .cv-section-experience .cv-item {
-        border-left: 2px solid var(--cv-accent-border);
-        padding-left: 2.75rem;
-        margin-left: .65rem;
-        position: relative;
-    }
-    .cv-layout-smart .cv-section-experience .cv-item::before {
-        content: '';
-        position: absolute;
-        left: -.42rem;
-        top: .4rem;
-        width: .55rem;
-        height: .55rem;
-        border-radius: 50%;
-        background: var(--cv-accent);
-        z-index: 1;
-    }
-    .cv-layout-smart .cv-section-experience .cv-item .cv-rich-text ul,
-    .cv-layout-smart .cv-section-experience .cv-item .cv-rich-text ol,
-    .cv-layout-smart .cv-section-experience .cv-item .cv-item-text ul,
-    .cv-layout-smart .cv-section-experience .cv-item .cv-item-text ol {
-        list-style: disc;
-        list-style-position: inside;
-        margin: .35rem 0 0;
-        padding-left: .5rem;
-    }
-    .cv-layout-smart .cv-section-experience .cv-item .cv-rich-text li,
-    .cv-layout-smart .cv-section-experience .cv-item .cv-item-text li {
-        list-style: disc;
-        list-style-position: inside;
-        margin: .2rem 0;
-        padding-left: 0;
-    }
     .cv-layout-smart .cv-section-title { letter-spacing: .08em; }
 
+    /* Narrow screens only. The A4 preview, thumbnail and PDF stay at desktop metrics and are scaled by the frame. */
     @media (max-width: 768px) {
-        .cv-body:not(.cv-body--preview) .cv-grid-sidebar { grid-template-columns: 1fr; }
-        .cv-body:not(.cv-body--preview) .cv-aside { order: 2; }
-        .cv-content, .cv-main, .cv-aside { padding: 1.25rem !important; }
-        .cv-header-name { font-size: 1.55rem; }
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-grid-sidebar { grid-template-columns: 1fr; }
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-aside { order: 2; }
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-content,
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-main,
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-aside { padding: 1.25rem !important; }
+        .cv-body:not(.cv-body--preview):not(.cv-body--embedded):not(.cv-body--thumbnail):not(.cv-body--export):not(.cv-body--pdf) .cv-header-name { font-size: 1.55rem; }
     }
 
     @media print {

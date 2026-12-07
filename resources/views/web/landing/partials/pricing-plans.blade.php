@@ -4,18 +4,20 @@
     <div class="container">
         <span class="section-tag" style="display:block;text-align:center">Pricing</span>
         <h2 class="section-title pricing-title">Start free. Upgrade when you are ready.</h2>
-        <p class="pricing-sub">Choose Free to get started, or upgrade to Pro for premium templates, AI tools, and watermark-free PDFs.</p>
+        <p class="pricing-sub">Choose Free to get started, or upgrade to Paid for premium features, AI tools, and watermark-free PDFs.</p>
 
         <div class="pricing-grid">
             @foreach ($plans as $plan)
                 @php
                     $badge = $plan->displayBadge();
                     $buttonClass = $plan->buttonCssClass();
-                    $customUrl = route('subscription.checkout', $plan->id) . '?' . http_build_query([
-                                 'plan_id'    => $plan->id,
-                                 'plan_name'  => $plan->name,
-                                 'plan_price' => $plan->price,
-                                ]);
+                    $customUrl = $plan->isFree()
+                        ? null
+                        : route('subscription.checkout', $plan->id) . '?' . http_build_query([
+                            'plan_id'    => $plan->id,
+                            'plan_name'  => $plan->name,
+                            'plan_price' => $plan->price,
+                        ]);
                     $cardStyle = $plan->cardStyleAttributes()['style'] ?? null;
                     $buttonStyle = $plan->buttonStyleAttributes()['style'] ?? 'width:100%;justify-content:center;padding:14px';
                     $isCurrentPlan = auth()->check() && $currentPlan && (int) $currentPlan->id === (int) $plan->id;

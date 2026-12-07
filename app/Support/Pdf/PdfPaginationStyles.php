@@ -11,7 +11,8 @@ class PdfPaginationStyles
     {
         return <<<'CSS'
 /* Shared PDF pagination — avoid only small blocks, not entire sections (prevents extra pages). */
-/* Zero @page margins so page/sidebar backgrounds paint edge-to-edge with no white colour gaps. */
+/* @page margin stays 0 so sidebar colour can reach the page edge. Vertical padding is
+   repeated on every fragment with box-decoration-break, so page 2+ is inset like page 1. */
 @page { size: 794px 1123px; margin: 0; }
 
 html, body.cv-body.cv-pdf-export,
@@ -111,30 +112,29 @@ body.cv-pdf-export .cv-item li {
     widows: 2;
 }
 
-/* Smart timeline vs bullets: keep discs inside the padded content column. */
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item {
-    padding-left: 2.75rem !important;
-    margin-left: .65rem !important;
+/* Markers stay outside the text so a wrapped line hangs under the words, with a gap after the marker. */
+body.cv-pdf-export .cv-rich-text ul,
+body.cv-pdf-export .cv-item-text ul {
+    list-style: disc outside !important;
+    padding-left: 1.5rem !important;
 }
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item::before {
-    left: -.42rem !important;
+body.cv-pdf-export .cv-rich-text ol,
+body.cv-pdf-export .cv-item-text ol {
+    list-style: decimal outside !important;
+    padding-left: 1.5rem !important;
 }
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text ul,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text ol,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text ul,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text ol {
-    list-style: disc !important;
-    list-style-type: disc !important;
-    list-style-position: inside !important;
-    padding-left: .5rem !important;
-    margin-left: 0 !important;
+body.cv-pdf-export .cv-rich-text li,
+body.cv-pdf-export .cv-item-text li {
+    padding-left: .35rem !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
 }
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text li,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text li {
-    list-style: disc !important;
-    list-style-type: disc !important;
-    list-style-position: inside !important;
-    padding-left: 0 !important;
+body.cv-pdf-export .cv-rich-text li > p:first-child,
+body.cv-pdf-export .cv-rich-text li > div:first-child,
+body.cv-pdf-export .cv-item-text li > p:first-child,
+body.cv-pdf-export .cv-item-text li > div:first-child {
+    display: inline !important;
+    margin: 0 !important;
 }
 body.cv-pdf-export .cv-layout-smart .cv-aside .cv-header-name {
     color: #ffffff !important;
@@ -194,14 +194,22 @@ body.cv-pdf-export img:not(.cv-watermark-logo):not(.pdf-watermark__img) {
     height: auto !important;
 }
 
-/* Trailing padding/margins must not spill a near-empty extra page (page bottom margin already gives the spacing). */
-body.cv-pdf-export .cv-page,
+/*
+ * Repeat the template's top and bottom padding on every printed page.
+ * A single flowing box only paints padding-top on page 1 and padding-bottom on the
+ * last page; clone copies that padding (and the sidebar background) onto each fragment.
+ */
+body.cv-pdf-export .cv-content,
+body.cv-pdf-export .cv-main,
+body.cv-pdf-export .cv-aside,
+body.cv-pdf-export .cv-pdf-columns > .cv-aside,
+body.cv-pdf-export .cv-pdf-columns > .cv-main,
 body.cv-pdf-export table.cv-grid-sidebar--pdf td.cv-aside,
-body.cv-pdf-export table.cv-grid-sidebar--pdf td.cv-main,
-body.cv-pdf-export .cv-grid-sidebar > .cv-aside,
-body.cv-pdf-export .cv-grid-sidebar > .cv-main,
-body.cv-pdf-export .cv-content {
-    padding-bottom: 0 !important;
+body.cv-pdf-export table.cv-grid-sidebar--pdf td.cv-main {
+    box-decoration-break: clone !important;
+    -webkit-box-decoration-break: clone !important;
+    padding-top: var(--cv-page-padding, 2.5rem) !important;
+    padding-bottom: var(--cv-page-padding, 2.5rem) !important;
 }
 
 /* Empty placeholder sections (e.g. no custom sections) must not push a blank trailing page. */

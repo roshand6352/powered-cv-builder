@@ -281,7 +281,7 @@ return [
     'dompdf_templates' => [
         'dompdf-professional-sidebar' => [
             'name' => 'Professional Sidebar',
-            'description' => 'Modern corporate layout with dark sidebar — optimised for DomPDF export.',
+            'description' => 'Modern corporate layout with a dark sidebar.',
             'layout' => 'corporate',
             'pdf_blade' => 'pdf.template-1',
             'settings' => [

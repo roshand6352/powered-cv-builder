@@ -50,12 +50,15 @@ body.cv-pdf-export .cv-page {
     overflow: visible !important;
 }
 
-/* Trailing padding must not spill a near-empty extra page. */
-body.cv-pdf-export .cv-page,
+/* Repeat top and bottom padding on every page fragment. */
 body.cv-pdf-export .cv-content,
 body.cv-pdf-export .cv-aside,
-body.cv-pdf-export .cv-main {
-    padding-bottom: 0 !important;
+body.cv-pdf-export .cv-main,
+body.cv-pdf-export .cv-pdf-columns > .cv-aside,
+body.cv-pdf-export .cv-pdf-columns > .cv-main {
+    box-decoration-break: clone;
+    padding-top: {{ $vars['--cv-page-padding'] ?? '2.5rem' }} !important;
+    padding-bottom: {{ $vars['--cv-page-padding'] ?? '2.5rem' }} !important;
 }
 
 /* Two-column templates: floated sidebar (240px incl. 24px side padding — no box-sizing in DomPDF) + 32px gap. */
@@ -253,37 +256,33 @@ body.cv-pdf-export .cv-item-text li {
     max-width: 100% !important;
 }
 
-/* DomPDF often collapses default list indent. */
+/* DomPDF often collapses default list indent. Keep the marker on the same line as the text. */
 body.cv-pdf-export .cv-rich-text ul,
-body.cv-pdf-export .cv-rich-text ol,
-body.cv-pdf-export .cv-item-text ul,
-body.cv-pdf-export .cv-item-text ol {
+body.cv-pdf-export .cv-item-text ul {
+    list-style: disc outside !important;
     margin: 0.35rem 0 0 !important;
-    padding-left: 1.35rem !important;
+    padding-left: 1.5rem !important;
 }
 
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item {
-    padding-left: 2.75rem !important;
-    margin-left: 0.65rem !important;
+body.cv-pdf-export .cv-rich-text ol,
+body.cv-pdf-export .cv-item-text ol {
+    list-style: decimal outside !important;
+    margin: 0.35rem 0 0 !important;
+    padding-left: 1.5rem !important;
 }
 
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text ul,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text ol,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text ul,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text ol {
-    list-style: disc !important;
-    list-style-type: disc !important;
-    list-style-position: inside !important;
-    padding-left: 8px !important;
-    margin-left: 0 !important;
+body.cv-pdf-export .cv-rich-text li,
+body.cv-pdf-export .cv-item-text li {
+    padding-left: 0.35rem !important;
+    word-break: normal !important;
 }
 
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-rich-text li,
-body.cv-pdf-export .cv-layout-smart .cv-section-experience .cv-item-text li {
-    list-style: disc !important;
-    list-style-type: disc !important;
-    list-style-position: inside !important;
-    padding-left: 0 !important;
+body.cv-pdf-export .cv-rich-text li > p:first-child,
+body.cv-pdf-export .cv-rich-text li > div:first-child,
+body.cv-pdf-export .cv-item-text li > p:first-child,
+body.cv-pdf-export .cv-item-text li > div:first-child {
+    display: inline !important;
+    margin: 0 !important;
 }
 
 body.cv-pdf-export .cv-layout-smart .cv-aside .cv-header-name {

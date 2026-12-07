@@ -5,6 +5,7 @@ namespace App\Support\Html;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use DOMXPath;
 
 final class RichTextSanitizer
 {
@@ -33,6 +34,9 @@ final class RichTextSanitizer
             return self::plainTextToHtml($html);
         }
 
+        $html = preg_replace('/(?<=\S)(?:&nbsp;|\x{00A0})(?=\S)/u', ' ', $html) ?? $html;
+        $html = self::normalizeQuillLists($html);
+
         $document = new DOMDocument('1.0', 'UTF-8');
         $previous = libxml_use_internal_errors(true);
 
@@ -48,6 +52,7 @@ final class RichTextSanitizer
         }
 
         self::sanitizeNode($root);
+        self::flattenLeadingListBlocks($root);
 
         $output = '';
 
@@ -56,6 +61,142 @@ final class RichTextSanitizer
         }
 
         return trim($output);
+    }
+
+    /**
+     * Quill keeps bullets inside <ol data-list="bullet"> with a .ql-ui marker.
+     * Turn that into a real <ul> or <ol> before attributes are stripped, so a
+     * bullet list is not saved as a numbered list.
+     */
+    private static function normalizeQuillLists(string $html): string
+    {
+        if (stripos($html, 'data-list') === false && stripos($html, 'ql-ui') === false) {
+            return $html;
+        }
+
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML(
+            '<?xml encoding="UTF-8"><div id="rich-text-root">'.$html.'</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD,
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        $root = $document->getElementById('rich-text-root');
+
+        if (! $root instanceof DOMElement) {
+            return $html;
+        }
+
+        $xpath = new DOMXPath($document);
+
+        foreach (iterator_to_array($xpath->query('.//span[contains(concat(" ", normalize-space(@class), " "), " ql-ui ")]', $root)) as $marker) {
+            $marker->parentNode?->removeChild($marker);
+        }
+
+        foreach (iterator_to_array($xpath->query('.//ol | .//ul', $root)) as $list) {
+            if (! $list instanceof DOMElement || ! $list->parentNode) {
+                continue;
+            }
+
+            $typed = false;
+
+            foreach ($list->childNodes as $child) {
+                if ($child instanceof DOMElement && strtolower($child->tagName) === 'li' && $child->hasAttribute('data-list')) {
+                    $typed = true;
+                    break;
+                }
+            }
+
+            if (! $typed) {
+                continue;
+            }
+
+            $current = null;
+            $currentType = null;
+
+            foreach (iterator_to_array($list->childNodes) as $child) {
+                if (! $child instanceof DOMElement || strtolower($child->tagName) !== 'li') {
+                    continue;
+                }
+
+                $type = strtolower((string) $child->getAttribute('data-list')) === 'bullet' ? 'ul' : 'ol';
+
+                if ($current === null || $currentType !== $type) {
+                    $current = $document->createElement($type);
+                    $currentType = $type;
+                    $list->parentNode->insertBefore($current, $list);
+                }
+
+                $child->removeAttribute('data-list');
+                $current->appendChild($child);
+            }
+
+            $list->parentNode->removeChild($list);
+        }
+
+        $output = '';
+
+        foreach ($root->childNodes as $child) {
+            $output .= $document->saveHTML($child);
+        }
+
+        return trim($output);
+    }
+
+    /**
+     * A block <p> as the first child of <li> drops the marker onto its own line.
+     * Lift that paragraph's contents so the marker and the text share a line.
+     */
+    private static function flattenLeadingListBlocks(DOMElement $root): void
+    {
+        $items = [];
+
+        $walk = function (DOMNode $node) use (&$walk, &$items): void {
+            if ($node instanceof DOMElement && strtolower($node->tagName) === 'li') {
+                $items[] = $node;
+            }
+
+            foreach ($node->childNodes as $child) {
+                $walk($child);
+            }
+        };
+
+        $walk($root);
+
+        foreach ($items as $item) {
+            $first = null;
+
+            foreach ($item->childNodes as $child) {
+                if ($child->nodeType === XML_TEXT_NODE && trim((string) $child->textContent) === '') {
+                    continue;
+                }
+
+                $first = $child;
+                break;
+            }
+
+            if (! $first instanceof DOMElement) {
+                continue;
+            }
+
+            $tag = strtolower($first->tagName);
+
+            if (! in_array($tag, ['p', 'div'], true)) {
+                continue;
+            }
+
+            if ($first->getElementsByTagName('ul')->length > 0 || $first->getElementsByTagName('ol')->length > 0) {
+                continue;
+            }
+
+            while ($first->firstChild) {
+                $item->insertBefore($first->firstChild, $first);
+            }
+
+            $item->removeChild($first);
+        }
     }
 
     public static function looksLikeHtml(string $value): bool

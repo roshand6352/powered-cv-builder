@@ -23,7 +23,7 @@ class PdfIconSvgInliner
         array $variables = [],
         string $engine = PdfEngineResolver::ENGINE_BROWSERSHOT,
     ): string {
-        $iconColor = $variables['--cv-secondary'] ?? self::extractIconColor($html);
+        $iconColor = self::resolveIconColor($html, $variables);
 
         return preg_replace_callback(
             '/<i\b([^>]*?)>\s*<\/i>/is',
@@ -163,9 +163,10 @@ class PdfIconSvgInliner
 
     protected static function prepareSvgMarkup(string $svg, string $color): string
     {
+        $safe = e($color, false);
         $svg = preg_replace('/<!--.*?-->/s', '', $svg) ?? $svg;
         $svg = preg_replace('/\sfill="[^"]*"/i', '', $svg) ?? $svg;
-        $svg = preg_replace('/<path\b/i', '<path fill="'.e($color, false).'"', $svg) ?? $svg;
+        $svg = preg_replace('/<(path|circle|polygon|rect|ellipse)\b/i', '<$1 fill="'.$safe.'"', $svg) ?? $svg;
 
         if (! preg_match('/\bxmlns="/i', $svg)) {
             $svg = preg_replace('/<svg\b/i', '<svg xmlns="http://www.w3.org/2000/svg"', $svg, 1) ?? $svg;
@@ -173,10 +174,29 @@ class PdfIconSvgInliner
 
         return preg_replace(
             '/<svg\b([^>]*)>/i',
-            '<svg$1 width="512" height="512" style="width:1em;height:1em;display:inline-block;vertical-align:-0.125em;">',
+            '<svg$1 fill="'.$safe.'" color="'.$safe.'" width="512" height="512" style="width:1em;height:1em;display:inline-block;vertical-align:-0.125em;color:'.$safe.';fill:'.$safe.';">',
             $svg,
             1,
         ) ?? $svg;
+    }
+
+    /**
+     * Cover letters define --cl-secondary. Prefer that over the CV default
+     * (--cv-secondary is always present in the PDF theme map, even for letters).
+     *
+     * @param  array<string, string>  $variables
+     */
+    public static function resolveIconColor(string $html, array $variables = []): string
+    {
+        if (preg_match('/--cl-secondary:\s*([^;"\'\s]+)/i', $html, $match)) {
+            return trim($match[1]);
+        }
+
+        if (! empty($variables['--cv-secondary'])) {
+            return $variables['--cv-secondary'];
+        }
+
+        return self::extractIconColor($html);
     }
 
     protected static function extractIconColor(string $html): string

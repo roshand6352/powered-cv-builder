@@ -15,6 +15,7 @@ use App\Support\FontAwesome\FontAwesomeAssets;
 use App\Support\FontAwesome\PdfIconSvgInliner;
 
 use App\Support\Pdf\PdfSectionTitleNormalizer;
+use App\Support\Pdf\PdfViewerColorLock;
 
 use App\Support\Pdf\PdfSidebarTableConverter;
 
@@ -109,9 +110,7 @@ class PdfHtmlPreparer extends BaseService
 
         }
 
-
-
-        return $html;
+        return PdfViewerColorLock::inject($html);
 
     }
 

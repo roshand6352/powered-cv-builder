@@ -8,6 +8,7 @@ use App\Support\FontAwesome\PdfIconSvgInliner;
 use App\Support\Pdf\PdfSectionTitleNormalizer;
 use App\Support\Pdf\PdfSidebarTableConverter;
 use App\Support\Pdf\PdfThemeStyleInjector;
+use App\Support\Pdf\PdfViewerColorLock;
 use Tests\TestCase;
 
 class PdfFontAwesomeInliningTest extends TestCase
@@ -83,6 +84,43 @@ HTML;
         $this->assertStringContainsString('<svg', $result);
         $this->assertStringNotContainsString('data:image/svg+xml;base64,', $result);
         $this->assertStringContainsString('fill="#2563eb"', $result);
+    }
+
+    public function test_cover_letter_icons_use_template_secondary_not_cv_orange(): void
+    {
+        if (! is_readable(public_path('vendor/fontawesome/svgs/solid/envelope.svg'))) {
+            $this->markTestSkipped('Font Awesome SVG assets are not installed.');
+        }
+
+        $html = '<style>:root { --cl-secondary: #7c3aed; }</style><i class="cl-contact-icon fa-solid fa-envelope"></i>';
+        $result = PdfIconSvgInliner::replaceIconsInHtml($html, ['--cv-secondary' => '#c1623d'], 'browsershot');
+
+        $this->assertStringContainsString('fill="#7c3aed"', $result);
+        $this->assertStringNotContainsString('fill="#c1623d"', $result);
+    }
+
+    public function test_pdf_color_lock_preserves_preview_colors(): void
+    {
+        $whiteLetter = PdfViewerColorLock::styleTag(
+            '<html><head><style>:root { --cl-bg: #ffffff; --cl-secondary: #7c3aed; --cl-text: #3f3f46; }</style></head><body><div class="cl-page"></div></body></html>'
+        );
+        $this->assertStringContainsString('print-color-adjust: exact !important', $whiteLetter);
+        $this->assertStringContainsString('.cl-page { background-color: #fffffe !important; }', $whiteLetter);
+        $this->assertStringNotContainsString('#7c3aed', $whiteLetter);
+        $this->assertStringNotContainsString('#c1623d', $whiteLetter);
+        $this->assertStringNotContainsString('fill:', $whiteLetter);
+
+        $creamCv = PdfViewerColorLock::styleTag(
+            '<html><head><style>:root { --cv-bg: #f4f1ea; --cv-secondary: #0f4c5c; }</style></head><body><div class="cv-page"></div></body></html>'
+        );
+        $this->assertStringNotContainsString('#fffffe', $creamCv);
+        $this->assertStringNotContainsString('#0f4c5c', $creamCv);
+
+        $whiteCv = PdfViewerColorLock::styleTag(
+            '<html><head><style>:root { --cv-bg: #ffffff; --cv-secondary: #1b9aaa; }</style></head><body><div class="cv-page"></div></body></html>'
+        );
+        $this->assertStringContainsString('body.cv-pdf-export .cv-page { background-color: #fffffe !important; }', $whiteCv);
+        $this->assertStringNotContainsString('#1b9aaa', $whiteCv);
     }
 
     public function test_pdf_icon_svg_inliner_uses_resolved_theme_color(): void

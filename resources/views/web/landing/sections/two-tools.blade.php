@@ -33,7 +33,7 @@
                         @foreach ($tool['features'] as $feature)
                             <li class="{{ ! empty($feature['pro']) ? 'feat-pro' : 'feat-free' }}">
                                 <span class="feat-icon">{{ ! empty($feature['pro']) ? '✨' : '✓' }}</span>
-                                {{ $feature['text'] }}{{ ! empty($feature['pro']) ? ' → Pro' : '' }}
+                                {{ $feature['text'] }}{{ ! empty($feature['pro']) ? ' → Paid' : '' }}
                             </li>
                         @endforeach
                     </ul>
