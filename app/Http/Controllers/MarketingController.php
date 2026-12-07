@@ -73,7 +73,7 @@ class MarketingController extends Controller
         return view('web.landing.contact', [
             'seo' => [
                 'title' => 'Contact Us',
-                'description' => 'Get in touch with our team. We are here to help with questions about CV building, billing, and enterprise plans.',
+                'description' => 'Get in touch with our team. We are here to help with questions about CV building, billing, and reward partnerships.',
             ],
         ]);
     }

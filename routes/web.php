@@ -23,7 +23,15 @@ use App\Http\Controllers\Subscription\CouponController;
 use App\Http\Controllers\Subscription\PayFastController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
 
+Route::get('/clear', function () {
+    Artisan::call('cache:clear');
+    Artisan::call('config:cache');
+    Artisan::call('view:clear');
+    Artisan::call('optimize:clear');
+    return "Cleared!";
+});
 Route::get('/', [MarketingController::class, 'home'])->name('home');
 Route::get('/templates', [MarketingController::class, 'templates'])->name('templates.index');
 Route::get('/pricing', [MarketingController::class, 'pricing'])->name('pricing');

@@ -57,7 +57,7 @@ return [
     ],
 
     'social_proof' => [
-        ['value' => '50,000+', 'label' => 'CVs built'],
+        ['value' => '5 000+', 'label' => 'CVs built'],
         ['value' => 'FREE', 'label' => 'to get started'],
         ['value' => '<10 min', 'label' => 'to build your CV'],
         ['value' => 'ATS ready', 'label' => 'optimised templates'],
@@ -101,13 +101,13 @@ return [
             'featured' => false,
             'badge' => null,
             'title' => 'Cover Letter Generator',
-            'description' => 'Paste the job description, answer a few prompts about your experience, and generate a tailored cover letter that matches the role. Takes under 3 minutes.',
+            'description' => 'Create a tailored cover letter using your CV and the job description. Answer a few prompts and generate a professional cover letter matched to the role in under three minutes.',
             'features' => [
                 ['text' => 'Role-specific, not generic', 'pro' => false],
-                ['text' => 'Professional & scannable format', 'pro' => false],
-                ['text' => 'Download free (with watermark)', 'pro' => false],
-                ['text' => 'AI tone and language polish', 'pro' => true],
-                ['text' => 'Watermark-free download', 'pro' => true],
+                ['text' => 'Professional, scannable format', 'pro' => false],
+                ['text' => 'AI tone and language improvement', 'pro' => false],
+                ['text' => 'Watermark-free PDF download', 'pro' => false],
+                ['text' => 'Available on paid plans only', 'pro' => true],
             ],
             'cta' => 'Generate Cover Letter',
             'href' => 'cover-letter',

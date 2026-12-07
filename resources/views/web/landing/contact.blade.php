@@ -11,20 +11,20 @@
             <div class="contact-grid">
                 <div class="contact-info">
                     <h2>Get in touch</h2>
-                    <p>Whether you need help with your CV, have billing questions, or want to discuss enterprise plans — our team is here to help.</p>
+                    <p>Whether you need help with your CV, have billing questions, or want to discuss reward partnerships — our team is here to help.</p>
 
                     <dl class="contact-dl">
                         <div>
                             <dt>Email</dt>
-                            <dd><a href="mailto:support@example.com" class="link-orange">support@example.com</a></dd>
+                            <dd><a href="mailto:info@applydocs.co.za" class="link-orange">info@applydocs.co.za</a></dd>
                         </div>
                         <div>
                             <dt>Support hours</dt>
                             <dd>Monday – Friday, 9am – 6pm SAST</dd>
                         </div>
                         <div>
-                            <dt>Enterprise sales</dt>
-                            <dd><a href="mailto:sales@example.com" class="link-orange">sales@example.com</a></dd>
+                            <dt>Reward partnerships</dt>
+                            <dd><a href="mailto:info@applydocs.co.za" class="link-orange">info@applydocs.co.za</a></dd>
                         </div>
                     </dl>
                 </div>

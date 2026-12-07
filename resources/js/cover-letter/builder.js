@@ -56,6 +56,20 @@ export function registerCoverLetterBuilder() {
         init() {
             this.previewTemplateKey = this.template;
             this.refreshPreview({ forceFull: true });
+            this.$nextTick(() => {
+                const stage = this.$refs.previewStage;
+
+                if (! stage || typeof ResizeObserver === 'undefined') {
+                    return;
+                }
+
+                this.previewResizeObserver = new ResizeObserver(() => this.fitPreviewFrame());
+                this.previewResizeObserver.observe(stage);
+            });
+        },
+
+        destroy() {
+            this.previewResizeObserver?.disconnect();
         },
 
         onInput() {
@@ -117,6 +131,7 @@ export function registerCoverLetterBuilder() {
                 this.localPreviewFrame = null;
 
                 if (applyCoverLetterPreviewPatch(doc, this.fields)) {
+                    this.fitPreviewFrame();
                     this.restorePreviewScroll(scroll);
                 }
             });
@@ -152,6 +167,7 @@ export function registerCoverLetterBuilder() {
 
             const afterWrite = () => {
                 window.requestAnimationFrame(() => {
+                    this.fitPreviewFrame();
                     this.restorePreviewScroll(scroll);
                     this.applyLocalPreview();
                 });
@@ -184,6 +200,36 @@ export function registerCoverLetterBuilder() {
                 afterWrite();
                 frame.onload = null;
             };
+        },
+
+        fitPreviewFrame() {
+            const frame = this.$refs.preview;
+            const stage = this.$refs.previewStage;
+            const doc = frame?.contentDocument;
+            const pageWidth = 794;
+
+            if (! frame || ! doc?.body) {
+                return;
+            }
+
+            const height = Math.max(
+                doc.querySelector('.cl-page')?.scrollHeight ?? 0,
+                doc.body?.scrollHeight ?? 0,
+                doc.documentElement?.scrollHeight ?? 0,
+                1123,
+            );
+
+            frame.style.width = `${pageWidth}px`;
+            frame.style.height = `${height}px`;
+
+            const available = stage?.clientWidth || pageWidth;
+            const scale = Math.min(1, available / pageWidth);
+            frame.style.transformOrigin = 'top left';
+            frame.style.transform = `scale(${scale})`;
+
+            if (stage) {
+                stage.style.height = `${Math.round(height * scale)}px`;
+            }
         },
 
         patchPreviewPage(html, frame) {

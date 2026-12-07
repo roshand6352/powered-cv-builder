@@ -17,7 +17,7 @@ class DompdfIconFallback
      */
     public static function replaceWithImages(string $html, array $variables): string
     {
-        $color = $variables['--cv-secondary'] ?? '#c1623d';
+        $color = PdfIconSvgInliner::resolveIconColor($html, $variables);
 
         $html = preg_replace_callback(
             '/<i\b[^>]*\bclass=(["\'])([^"\']*\bfa-[^"\']*)\1[^>]*>\s*<\/i>/i',

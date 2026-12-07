@@ -171,11 +171,30 @@
 
         .cl-greeting { font-weight: 600; }
 
+        .cl-name,
+        .cl-role,
+        .cl-contact,
+        .cl-contact-item,
+        .cl-subject,
+        .cl-recipient,
+        .cl-greeting,
+        .cl-closing,
+        .cl-signature,
+        .cl-rich-text {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
         .cl-rich-text { white-space: normal; line-height: 1.75; }
+        .cl-rich-text ul { list-style: disc outside; }
+        .cl-rich-text ol { list-style: decimal outside; }
         .cl-rich-text p { margin: 0 0 0.75rem; }
         .cl-rich-text p:last-child { margin-bottom: 0; }
         .cl-rich-text ul, .cl-rich-text ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
-        .cl-rich-text li { margin: 0.2rem 0; }
+        .cl-rich-text li { margin: 0.2rem 0; word-break: normal; overflow-wrap: break-word; }
+        .cl-rich-text li > p:first-child,
+        .cl-rich-text li > div:first-child { display: inline; margin: 0; }
         .cl-rich-text h1, .cl-rich-text h2, .cl-rich-text h3 { font-weight: {{ $headingWeight }}; color: var(--cl-primary); margin: 0.5rem 0 0.35rem; }
         .cl-rich-text strong, .cl-rich-text b { font-weight: 700; }
         .cl-rich-text em, .cl-rich-text i { font-style: italic; }
@@ -271,7 +290,9 @@
                 box-shadow: none;
                 page-break-after: auto;
             }
-            .cl-section { page-break-inside: avoid; break-inside: avoid-page; }
+            .cl-section { page-break-inside: auto; break-inside: auto; }
+            .cl-name, .cl-subject, .cl-greeting, .cl-recipient { break-after: avoid-page; page-break-after: avoid; }
+            .cl-rich-text li { break-inside: avoid-page; page-break-inside: avoid; }
             .pdf-watermark,
             .cl-watermark {
                 position: fixed;
