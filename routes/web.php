@@ -19,6 +19,7 @@ use App\Http\Controllers\Dashboard\JobMatchController;
 use App\Http\Controllers\Pdf\PdfExportController;
 use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Subscription\CouponController;
 use App\Http\Controllers\Subscription\PayFastController;
 use App\Http\Controllers\Subscription\SubscriptionController;
@@ -32,6 +33,9 @@ Route::get('/clear', function () {
     Artisan::call('optimize:clear');
     return "Cleared!";
 });
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
 Route::get('/', [MarketingController::class, 'home'])->name('home');
 Route::get('/templates', [MarketingController::class, 'templates'])->name('templates.index');
 Route::get('/pricing', [MarketingController::class, 'pricing'])->name('pricing');
