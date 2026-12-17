@@ -36,5 +36,6 @@
     @include('web.partials.footer')
     @include('web.partials.scripts')
     @stack('scripts')
+    @include('web.partials.tawk-to')
 </body>
 </html>

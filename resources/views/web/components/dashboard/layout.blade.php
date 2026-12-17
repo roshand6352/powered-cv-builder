@@ -47,5 +47,6 @@
             </main>
         </div>
     </div>
+    @include('web.partials.tawk-to')
 </body>
 </html>

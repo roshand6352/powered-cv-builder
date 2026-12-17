@@ -28,5 +28,6 @@
             <a href="{{ route('home') }}">&larr; Back to home</a>
         </p>
     </div>
+    @include('web.partials.tawk-to')
 </body>
 </html>

@@ -164,5 +164,6 @@
 
     <x-linkedin-import-modal />
     <x-ai-upgrade-modal :default-url="route('dashboard.subscription')" />
+    @include('web.partials.tawk-to')
 </body>
 </html>
